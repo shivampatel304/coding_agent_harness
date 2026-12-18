@@ -4,11 +4,12 @@ import { SUMMARIZE_THRESHOLD } from "./config.js";
 import { instructions } from "./prompts.js";
 import { readFileTool, listFilesTool } from "./tools.js";
 import { delegateTaskTool } from "./subagent.js";
+import { todoTool, resetTodos } from "./todo.js";
 
 let controller: AbortController | null = null;
 
-// The main agent can look around, but changes and tests go through the workers.
-const mainTools = [readFileTool, listFilesTool, delegateTaskTool];
+// The main agent can look around and keep a plan, but changes and tests go through the workers.
+const mainTools = [readFileTool, listFilesTool, delegateTaskTool, todoTool];
 
 // The main agent needs more steps than a worker: each delegation is one step.
 const MAIN_MAX_STEPS = 20;
@@ -29,6 +30,8 @@ while(true){
     continue;
   }
 
+  // Each request gets a fresh plan.
+  resetTodos();
   input.push({role: "user", content: line});
   const result = await runAgent(input, mainTools, instructions, "main", MAIN_MAX_STEPS);
   console.log("[done] ANSWER: ", result.text);

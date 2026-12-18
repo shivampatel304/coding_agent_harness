@@ -18,7 +18,7 @@ part of the harness is visible and easy to change.
 ## How it works in one picture
 
 ```
- you ──► main agent (orchestrator)       tools: read_file, list_files, delegate_task
+ you ──► main agent (orchestrator)       tools: read_file, list_files, delegate_task, todo
              │
              │  delegate_task({ role, task })
              ├──► solver    tools: read_file, list_files, edit_file
@@ -118,6 +118,7 @@ in the prompt.
 | `run_command` | Run a shell command (30 s timeout, output capped) | **yes** |
 | `git_diff` | Run exactly `git diff` (no shell, no arguments) | no |
 | `delegate_task` | Start a worker agent and return its report | no |
+| `todo` | Main agent only: replace its in-memory checklist, print it and return it (reset each turn, touches no files) | no |
 
 ### 3. Subagents ([`agent/src/subagent.ts`](agent/src/subagent.ts))
 
@@ -165,6 +166,7 @@ terminal-agent/
 │       ├── agent.ts        runAgent (the loop) and summarize (compaction)
 │       ├── subagent.ts     worker roles and the delegate_task tool
 │       ├── tools.ts        the basic tools (definition + execute)
+│       ├── todo.ts         the main agent's todo checklist tool
 │       ├── edit-file.ts    exact find-and-replace used by edit_file
 │       ├── prompts.ts      system prompts for the main agent and the workers
 │       ├── config.ts       reads .env, creates the OpenAI client, compaction threshold
@@ -189,6 +191,7 @@ Imports only point one way (`index → subagent → agent / tools`), so there ar
 |---|---|
 | `npm start` | Start the agent |
 | `npm run typecheck` | Type-check without running anything (free, no API calls) |
+| `npm test` | Run the unit tests with Vitest (free, no API calls) |
 
 ---
 
